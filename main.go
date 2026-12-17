@@ -56,9 +56,11 @@ var (
 	includeAllowedGrpcServices = flag.Bool("include-allowed-grpc-services-experimental", false, "When enabled, generates `allowed_grpc_services` map that includes current xDS Server URI. This flag is EXPERIMENTAL and may be changed or removed in a later release.")
 	isTrustedXDSServer         = flag.Bool("is-trusted-xds-server-experimental", false, "Whether to include the server feature trusted_xds_server for TD. This flag is EXPERIMENTAL and may be changed or removed in a later release.")
 	xdsServerRegion            = flag.String("xds-server-region-experimental", "", "The Cloud region (e.g. 'us-central1') of the xDS server to be used for regional setup.")
+	xdsServerURI = flag.String("xds-server-uri", defaultXdsServerURI, "override of server uri, for testing")
 )
 
 const (
+	defaultXdsServerURI = "trafficdirector.googleapis.com:443"
 	tdAuthority  = "traffic-director-global.xds.googleapis.com"
 	c2pAuthority = "traffic-director-c2p.xds.googleapis.com"
 )
@@ -193,8 +195,14 @@ func main() {
 		os.Exit(1)
 	}
 
+	var regionalXdsServerURI string
+	if *xdsServerURI != defaultXdsServerURI {
+		regionalXdsServerURI = *xdsServerURI
+	}
+
 	input := configInput{
 		xdsServerURI:               *xdsServerURI,
+		regionalXdsServerURI:       regionalXdsServerURI,
 		gcpProjectNumber:           *gcpProjectNumber,
 		vpcNetworkName:             *vpcNetworkName,
 		ip:                         ip,
@@ -250,6 +258,7 @@ func main() {
 
 type configInput struct {
 	xdsServerURI               string
+	regionalXdsServerURI       string
 	gcpProjectNumber           int64
 	vpcNetworkName             string
 	ip                         string
@@ -338,7 +347,9 @@ func generate(in configInput) ([]byte, error) {
 	if in.xdsServerRegion != "" {
 		regionalTdAuthority := fmt.Sprintf("traffic-director.%s.xds.googleapis.com", in.xdsServerRegion)
 		regionalXdsServer := xdsServer
-		if !strings.Contains(regionalXdsServer.ServerURI, in.xdsServerRegion) {
+		if in.regionalXdsServerURI != "" {
+			regionalXdsServer.ServerURI = in.regionalXdsServerURI
+		} else {
 			regionalXdsServer.ServerURI = fmt.Sprintf("trafficdirector.%s.rep.googleapis.com:443", in.xdsServerRegion)
 		}
 
