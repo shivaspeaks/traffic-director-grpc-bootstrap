@@ -39,7 +39,7 @@ import (
 )
 
 var (
-	xdsServerURI = flag.String("xds-server-uri", defaultXdsServerURI, "override of server uri, for testing")
+	xdsServerURI               = flag.String("xds-server-uri", defaultXdsServerURI, "override of server uri, for testing")
 	outputName                 = flag.String("output", "-", "output file name")
 	gcpProjectNumber           = flag.Int64("gcp-project-number", 0, "the gcp project number. If unknown, can be found via 'gcloud projects list'")
 	vpcNetworkName             = flag.String("vpc-network-name", "default", "VPC network name")
@@ -60,8 +60,8 @@ var (
 
 const (
 	defaultXdsServerURI = "trafficdirector.googleapis.com:443"
-	tdAuthority  = "traffic-director-global.xds.googleapis.com"
-	c2pAuthority = "traffic-director-c2p.xds.googleapis.com"
+	tdAuthority         = "traffic-director-global.xds.googleapis.com"
+	c2pAuthority        = "traffic-director-c2p.xds.googleapis.com"
 )
 
 func main() {
